@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Sales & Inventory Forecasting | ServeWise{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/forecasting.css') }}">
+
+<div class="forecast-page">
+    <div class="forecast-header">
+        <div>
+            <h1>Sales & Inventory Forecasting</h1>
+            <p>Understand historical performance and plan upcoming operations.</p>
+        </div>
+        <button id="refreshForecast" class="forecast-refresh">
+            Refresh Data
+        </button>
+    </div>
+
+    <div id="forecastError" class="forecast-error" hidden></div>
+    <div id="forecastLoading" class="forecast-loading">
+        Loading forecasting data...
+    </div>
+
+    {% if can_view_sales %}
+    <section id="salesSection" hidden>
+        <h2>Sales Overview</h2>
+
+        <div class="forecast-stats">
+            <article class="forecast-card">
+                <span>30-Day Revenue</span>
+                <strong id="totalRevenue">₹0.00</strong>
+            </article>
+            <article class="forecast-card">
+                <span>Completed Orders</span>
+                <strong id="completedOrders">0</strong>
+            </article>
+            <article class="forecast-card">
+                <span>Average Daily Revenue</span>
+                <strong id="averageRevenue">₹0.00</strong>
+            </article>
+            <article class="forecast-card">
+                <span>Next 7-Day Forecast</span>
+                <strong id="forecastRevenue">₹0.00</strong>
+            </article>
+        </div>
+
+        <div class="forecast-panel">
+            <h2>Daily Revenue — Last 30 Days</h2>
+            <div id="historyChart" class="forecast-chart"></div>
+        </div>
+
+        <div class="forecast-panel">
+            <h2>Revenue Forecast — Next 7 Days</h2>
+            <div id="futureForecast" class="forecast-list"></div>
+            <p class="forecast-note">
+                Forecasts are estimates based on historical weekday averages,
+                not guaranteed revenue.
+            </p>
+        </div>
+
+        <div class="forecast-panel">
+            <h2>Top-Selling Menu Items</h2>
+            <div class="table-responsive">
+                <table class="forecast-table">
+                    <thead>
+                        <tr>
+                            <th>Menu Item</th>
+                            <th>Units Sold</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bestSellers"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if can_view_inventory %}
+    <section id="inventorySection" hidden>
+        <h2>Inventory Forecast & Alerts</h2>
+
+        <div class="forecast-stats">
+            <article class="forecast-card">
+                <span>Active Inventory Items</span>
+                <strong id="inventoryCount">0</strong>
+            </article>
+            <article class="forecast-card">
+                <span>Stock Alerts</span>
+                <strong id="inventoryAlerts">0</strong>
+            </article>
+        </div>
+
+        <div class="forecast-panel">
+            <h2>Items Requiring Attention</h2>
+            <div class="table-responsive">
+                <table class="forecast-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>SKU</th>
+                            <th>Current Stock</th>
+                            <th>Minimum Stock</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryItems"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forecasting.js') }}"></script>
+{% endblock %}

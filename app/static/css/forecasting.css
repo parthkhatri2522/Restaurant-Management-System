@@ -1,0 +1,307 @@
+/* =========================================
+   SERVEWISE - FORECASTING DASHBOARD
+   ========================================= */
+
+.forecast-page {
+    width: 100%;
+    padding: 24px;
+    color: #242424;
+    box-sizing: border-box;
+}
+
+/* Header */
+
+.forecast-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.forecast-header h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.forecast-header p {
+    margin: 0;
+    color: #777;
+    font-size: 14px;
+}
+
+.forecast-refresh {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    background: #e97836;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.forecast-refresh:hover {
+    background: #cf6125;
+}
+
+.forecast-refresh:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Section headings */
+
+.forecast-page section {
+    margin-top: 28px;
+}
+
+.forecast-page h2 {
+    margin: 24px 0 16px;
+    font-size: 20px;
+    font-weight: 650;
+}
+
+/* Statistics cards */
+
+.forecast-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.forecast-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e9e9e9;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+}
+
+.forecast-card span {
+    color: #777;
+    font-size: 14px;
+}
+
+.forecast-card strong {
+    color: #242424;
+    font-size: 25px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Dashboard panels */
+
+.forecast-panel {
+    margin-bottom: 22px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e9e9e9;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+}
+
+.forecast-panel h2 {
+    margin-top: 0;
+}
+
+/* Historical sales chart */
+
+.forecast-chart {
+    min-height: 220px;
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+    padding: 18px 4px 28px;
+    overflow-x: auto;
+    border-bottom: 1px solid #ddd;
+}
+
+.forecast-bar-group {
+    flex: 1;
+    min-width: 22px;
+    height: 190px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 7px;
+}
+
+.forecast-bar {
+    width: 100%;
+    max-width: 34px;
+    min-height: 2px;
+    background: #e97836;
+    border-radius: 5px 5px 0 0;
+    transition: height 0.3s ease;
+}
+
+.forecast-bar-label {
+    color: #777;
+    font-size: 10px;
+    white-space: nowrap;
+    transform: rotate(-45deg);
+}
+
+/* Seven-day forecast */
+
+.forecast-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.forecast-day {
+    padding: 14px;
+    background: #fff7f1;
+    border: 1px solid #f5dfd0;
+    border-radius: 9px;
+}
+
+.forecast-day span {
+    display: block;
+    margin-bottom: 8px;
+    color: #777;
+    font-size: 13px;
+}
+
+.forecast-day strong {
+    color: #242424;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.forecast-note {
+    margin-bottom: 0;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Tables */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.forecast-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.forecast-table th,
+.forecast-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.forecast-table th {
+    color: #666;
+    font-size: 13px;
+    font-weight: 650;
+    background: #fafafa;
+}
+
+.forecast-table tbody tr:hover {
+    background: #fffaf7;
+}
+
+/* Inventory status labels */
+
+.forecast-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.forecast-status.low_stock {
+    color: #9a5a00;
+    background: #fff1d6;
+}
+
+.forecast-status.out_of_stock {
+    color: #b42318;
+    background: #fee4e2;
+}
+
+/* Error and loading messages */
+
+.forecast-error {
+    padding: 14px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    color: #b42318;
+    background: #fee4e2;
+    font-size: 14px;
+}
+
+.forecast-loading {
+    padding: 18px;
+    color: #777;
+    font-size: 14px;
+}
+
+.forecast-empty {
+    padding: 16px;
+    color: #777;
+    text-align: center;
+}
+
+/* Tablet responsive layout */
+
+@media (max-width: 1000px) {
+    .forecast-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .forecast-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile responsive layout */
+
+@media (max-width: 600px) {
+    .forecast-page {
+        padding: 14px;
+    }
+
+    .forecast-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .forecast-header h1 {
+        font-size: 23px;
+    }
+
+    .forecast-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .forecast-list {
+        grid-template-columns: 1fr;
+    }
+
+    .forecast-panel {
+        padding: 15px;
+    }
+
+    .forecast-table th,
+    .forecast-table td {
+        padding: 10px 8px;
+        font-size: 12px;
+    }
+}

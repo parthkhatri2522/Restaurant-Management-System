@@ -94,6 +94,9 @@ def create_app():
     from app.routes.inventory import inventory_bp
     app.register_blueprint(inventory_bp)
 
+    from app.routes.forecasting import forecasting_bp
+    app.register_blueprint(forecasting_bp)
+
     @app.route("/health", methods=["GET"])
     def health_check():
         return jsonify({

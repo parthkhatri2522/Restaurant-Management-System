@@ -33,6 +33,13 @@ NAVIGATION_CONFIG = {
             "permission": "inventory.view"
         },
         {
+            "id": "forecasting",
+            "label": "Sales & Inventory Forecasting",
+            "icon": "chart-no-axes-combined",
+            "url": "/forecasting",
+            "permission": "reports.view"
+        },
+        {
             "id": "quality",
             "label": "Quality Management",
             "icon": "shield-check",

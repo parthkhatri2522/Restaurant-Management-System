@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management | ServeWise</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/inventory.css') }}">
+</head>
+<body>
+    <main class="inventory-page">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">SERVEWISE MANAGEMENT</p>
+                <h1>Inventory Management</h1>
+                <p class="subtitle">Monitor stock levels and manage restaurant supplies.</p>
+            </div>
+
+            <div class="header-actions">
+                <a href="/dashboard" class="back-link">← Dashboard</a>
+                {% if can_manage %}
+                <button class="primary-button" id="add-item-button">+ Add Item</button>
+                {% endif %}
+            </div>
+        </header>
+
+        <div id="inventory-message" class="message" role="status"></div>
+
+        <section class="summary-grid">
+            <article class="summary-card">
+                <span class="summary-label">Total Items</span>
+                <strong id="total-items">0</strong>
+                <span class="summary-note">Active inventory items</span>
+            </article>
+
+            <article class="summary-card warning-card">
+                <span class="summary-label">Low Stock</span>
+                <strong id="low-stock">0</strong>
+                <span class="summary-note">Items need restocking</span>
+            </article>
+
+            <article class="summary-card danger-card">
+                <span class="summary-label">Out of Stock</span>
+                <strong id="out-of-stock">0</strong>
+                <span class="summary-note">Items with zero quantity</span>
+            </article>
+
+            <article class="summary-card success-card">
+                <span class="summary-label">In Stock</span>
+                <strong id="in-stock">0</strong>
+                <span class="summary-note">Items above minimum level</span>
+            </article>
+        </section>
+
+        <section class="inventory-panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Inventory Items</h2>
+                    <p>Search and filter your restaurant stock.</p>
+                </div>
+                <span id="record-count" class="record-count">0 items</span>
+            </div>
+
+            <div class="filters">
+                <input
+                    type="search"
+                    id="inventory-search"
+                    placeholder="Search item, SKU or supplier..."
+                    aria-label="Search inventory"
+                >
+
+                <select id="category-filter" aria-label="Filter by category">
+                    <option value="">All Categories</option>
+                </select>
+
+                <select id="status-filter" aria-label="Filter by stock status">
+                    <option value="">All Stock Status</option>
+                    <option value="in_stock">In Stock</option>
+                    <option value="low_stock">Low Stock</option>
+                    <option value="out_of_stock">Out of Stock</option>
+                </select>
+
+                <button id="reset-filters" class="secondary-button">Reset</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>SKU</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Minimum</th>
+                            <th>Unit Cost</th>
+                            <th>Stock Status</th>
+                            {% if can_manage %}
+                            <th>Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-table-body">
+                        <tr>
+                            <td colspan="{% if can_manage %}8{% else %}7{% endif %}" class="empty-state">
+                                Loading inventory...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    {% if can_manage %}
+    <div class="modal-backdrop" id="inventory-modal">
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <div>
+                    <p class="eyebrow">INVENTORY RECORD</p>
+                    <h2 id="modal-title">Add Inventory Item</h2>
+                </div>
+                <button type="button" class="close-button" id="close-modal-button" aria-label="Close">×</button>
+            </div>
+
+            <form id="inventory-form">
+                <input type="hidden" id="inventory-id">
+
+                <div class="form-grid">
+                    <label>
+                        Item Name *
+                        <input type="text" id="item-name" required maxlength="120">
+                    </label>
+
+                    <label>
+                        SKU *
+                        <input type="text" id="item-sku" required maxlength="50">
+                    </label>
+
+                    <label>
+                        Category *
+                        <input type="text" id="item-category" required maxlength="80" placeholder="e.g. Vegetables">
+                    </label>
+
+                    <label>
+                        Unit *
+                        <input type="text" id="item-unit" required maxlength="30" placeholder="e.g. kg, litre, pieces">
+                    </label>
+
+                    <label>
+                        Current Quantity
+                        <input type="number" id="item-quantity" min="0" step="0.01" value="0" required>
+                    </label>
+
+                    <label>
+                        Minimum Stock
+                        <input type="number" id="item-minimum" min="0" step="0.01" value="0" required>
+                    </label>
+
+                    <label>
+                        Unit Cost (₹)
+                        <input type="number" id="item-cost" min="0" step="0.01" value="0" required>
+                    </label>
+
+                    <label>
+                        Supplier
+                        <input type="text" id="item-supplier" maxlength="120">
+                    </label>
+
+                    <label class="full-width">
+                        Description
+                        <textarea id="item-description" rows="3"></textarea>
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancel-modal-button" class="secondary-button">Cancel</button>
+                    <button type="submit" id="save-item-button" class="primary-button">Save Item</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div class="modal-backdrop" id="stock-modal">
+        <section class="modal stock-modal" role="dialog" aria-modal="true" aria-labelledby="stock-modal-title">
+            <div class="modal-header">
+                <div>
+                    <p class="eyebrow">STOCK UPDATE</p>
+                    <h2 id="stock-modal-title">Update Quantity</h2>
+                </div>
+                <button type="button" class="close-button" id="close-stock-modal" aria-label="Close">×</button>
+            </div>
+
+            <form id="stock-form">
+                <input type="hidden" id="stock-item-id">
+                <p id="stock-item-name" class="stock-item-name"></p>
+
+                <label>
+                    New Quantity
+                    <input type="number" id="new-stock-quantity" min="0" step="0.01" required>
+                </label>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancel-stock-button" class="secondary-button">Cancel</button>
+                    <button type="submit" class="primary-button">Update Stock</button>
+                </div>
+            </form>
+        </section>
+    </div>
+    {% endif %}
+
+    <script>
+        window.INVENTORY_CAN_MANAGE = {{ 'true' if can_manage else 'false' }};
+    </script>
+    <script src="{{ url_for('static', filename='js/inventory.js') }}" defer></script>
+</body>
+</html>

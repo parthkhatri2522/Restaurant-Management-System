@@ -90,6 +90,10 @@ def create_app():
     from app.routes.payments import payments_bp
     app.register_blueprint(payments_bp, url_prefix="/api")
 
+    # Commit 33: Inventory management.
+    from app.routes.inventory import inventory_bp
+    app.register_blueprint(inventory_bp)
+
     @app.route("/health", methods=["GET"])
     def health_check():
         return jsonify({

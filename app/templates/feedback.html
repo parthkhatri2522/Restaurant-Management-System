@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Feedback | ServeWise{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/feedback.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="feedback-page">
+    <div class="feedback-heading">
+        <div>
+            <h1>Customer Feedback</h1>
+            <p>Review customer experiences and track improvements.</p>
+        </div>
+        <a href="/feedback/submit" target="_blank" class="feedback-link">
+            Open Customer Form
+        </a>
+    </div>
+
+    <section class="feedback-summary">
+        <div class="feedback-card">
+            <span>Total Feedback</span>
+            <strong id="totalFeedback">0</strong>
+        </div>
+        <div class="feedback-card">
+            <span>Average Rating</span>
+            <strong id="averageRating">0 / 5</strong>
+        </div>
+        <div class="feedback-card">
+            <span>New</span>
+            <strong id="newFeedback">0</strong>
+        </div>
+        <div class="feedback-card">
+            <span>Resolved</span>
+            <strong id="resolvedFeedback">0</strong>
+        </div>
+    </section>
+
+    <section class="feedback-filters">
+        <input type="search" id="feedbackSearch"
+               placeholder="Search customer or comments...">
+
+        <select id="categoryFilter">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+            <option value="{{ category }}">{{ category }}</option>
+            {% endfor %}
+        </select>
+
+        <select id="statusFilter">
+            <option value="">All Statuses</option>
+            {% for status in statuses %}
+            <option value="{{ status }}">{{ status|capitalize }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="button" id="clearFeedbackFilters">Clear</button>
+    </section>
+
+    <div id="feedbackAlert" class="feedback-alert"></div>
+
+    <section class="feedback-table-wrapper">
+        <table class="feedback-table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Rating</th>
+                    <th>Category</th>
+                    <th>Comments</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    {% if can_manage %}
+                    <th>Action</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody id="feedbackTableBody">
+                <tr><td colspan="7">Loading feedback...</td></tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<script>
+window.FEEDBACK_CAN_MANAGE = {{ can_manage | tojson }};
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/feedback.js') }}"></script>
+{% endblock %}

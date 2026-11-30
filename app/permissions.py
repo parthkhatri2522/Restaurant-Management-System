@@ -29,7 +29,7 @@ ROLE_PERMISSIONS = {
         "attendance.view", "payroll.view", "billing.view", "payments.view",
         "inventory.view", "suppliers.view", "procurement.view", "expenses.view",
         "expenses.manage", "reports.view", "quality.view", "complaints.view",
-        "feedback.view", "audits.view"
+        "feedback.view", "feedback.manage", "audits.view"
     }),
 
     "general_manager": DASHBOARD | frozenset({
@@ -39,7 +39,7 @@ ROLE_PERMISSIONS = {
         "orders.view", "orders.manage", "kitchen.view", "billing.view",
         "inventory.view", "suppliers.view", "procurement.view", "expenses.view",
         "reports.view", "quality.view", "complaints.view", "feedback.view",
-        "audits.view"
+        "feedback.manage", "audits.view"
     }),
 
     "assistant_manager": DASHBOARD | frozenset({
@@ -95,7 +95,7 @@ ROLE_PERMISSIONS = {
 
     "quality_officer": DASHBOARD | frozenset({
         "quality.view", "quality.manage", "complaints.view",
-        "complaints.manage", "feedback.view", "audits.view"
+        "complaints.manage", "feedback.view", "feedback.manage", "audits.view"
     }),
 
     "housekeeping_supervisor": DASHBOARD | frozenset({
@@ -103,7 +103,7 @@ ROLE_PERMISSIONS = {
     }),
 
     "marketing_manager": DASHBOARD | frozenset({
-        "feedback.view", "marketing.manage", "reports.view"
+        "feedback.view", "feedback.manage", "marketing.manage", "reports.view"
     }),
 
     "system_administrator": DASHBOARD | frozenset({

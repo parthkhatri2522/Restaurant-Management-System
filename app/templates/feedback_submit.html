@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Share Your Feedback | ServeWise{% endblock %}
+
+{% block extra_css %}
+<style>
+.feedback-submit-page {
+    max-width: 720px;
+    margin: 35px auto;
+    padding: 30px;
+    background: var(--card-bg, #fff);
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.07);
+}
+.feedback-submit-page h1 {
+    margin-bottom: 8px;
+}
+.feedback-submit-page .intro {
+    color: #777;
+    margin-bottom: 25px;
+}
+.feedback-field {
+    margin-bottom: 18px;
+}
+.feedback-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.feedback-field input,
+.feedback-field select,
+.feedback-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font: inherit;
+}
+.feedback-field textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+.star-rating {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0;
+}
+.star-rating button {
+    border: none;
+    background: none;
+    color: #ccc;
+    font-size: 34px;
+    cursor: pointer;
+    padding: 0;
+}
+.star-rating button.active {
+    color: #f5a623;
+}
+.feedback-submit-button {
+    border: none;
+    border-radius: 8px;
+    padding: 13px 22px;
+    color: white;
+    background: #e97836;
+    font-weight: 700;
+    cursor: pointer;
+}
+.feedback-submit-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+.feedback-message {
+    display: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+.feedback-message.success {
+    display: block;
+    background: #e8f6ec;
+    color: #176b35;
+}
+.feedback-message.error {
+    display: block;
+    background: #fdeaea;
+    color: #a32222;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="feedback-submit-page">
+    <h1>Share Your Feedback</h1>
+    <p class="intro">
+        Your feedback helps us improve our food and service.
+    </p>
+
+    <div id="feedbackMessage" class="feedback-message"></div>
+
+    <form id="customerFeedbackForm">
+        <div class="feedback-field">
+            <label for="customer_name">Your name (optional)</label>
+            <input id="customer_name" name="customer_name"
+                   maxlength="120" placeholder="Enter your name">
+        </div>
+
+        <div class="feedback-field">
+            <label for="customer_email">Email (optional)</label>
+            <input id="customer_email" name="customer_email"
+                   type="email" maxlength="150"
+                   placeholder="Enter your email">
+        </div>
+
+        <div class="feedback-field">
+            <label>Your rating *</label>
+            <div class="star-rating" id="starRating">
+                {% for star in range(1, 6) %}
+                <button type="button" data-rating="{{ star }}"
+                        aria-label="{{ star }} stars">★</button>
+                {% endfor %}
+            </div>
+            <input type="hidden" id="rating" value="0">
+            <small id="ratingHelp">Select a rating from 1 to 5.</small>
+        </div>
+
+        <div class="feedback-field">
+            <label for="category">Feedback category *</label>
+            <select id="category" required>
+                <option value="">Select category</option>
+                {% for category in categories %}
+                <option value="{{ category }}">{{ category }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="feedback-field">
+            <label for="comments">Your comments *</label>
+            <textarea id="comments" maxlength="2000" required
+                      placeholder="Tell us about your experience..."></textarea>
+        </div>
+
+        <button class="feedback-submit-button" id="submitFeedback"
+                type="submit">Submit Feedback</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const stars = document.querySelectorAll("#starRating button");
+    const ratingInput = document.getElementById("rating");
+    const form = document.getElementById("customerFeedbackForm");
+    const message = document.getElementById("feedbackMessage");
+    const submitButton = document.getElementById("submitFeedback");
+
+    stars.forEach(star => {
+        star.addEventListener("click", () => {
+            const rating = Number(star.dataset.rating);
+            ratingInput.value = rating;
+
+            stars.forEach(item => {
+                item.classList.toggle(
+                    "active",
+                    Number(item.dataset.rating) <= rating
+                );
+            });
+        });
+    });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const rating = Number(ratingInput.value);
+        if (rating < 1 || rating > 5) {
+            message.className = "feedback-message error";
+            message.textContent = "Please select a star rating.";
+            return;
+        }
+
+        const payload = {
+            customer_name: document.getElementById("customer_name").value,
+            customer_email: document.getElementById("customer_email").value,
+            rating,
+            category: document.getElementById("category").value,
+            comments: document.getElementById("comments").value
+        };
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";
+
+        try {
+            const response = await fetch("/api/feedback", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Submission failed");
+            }
+
+            message.className = "feedback-message success";
+            message.textContent = result.message;
+            form.reset();
+            ratingInput.value = "0";
+            stars.forEach(star => star.classList.remove("active"));
+        } catch (error) {
+            message.className = "feedback-message error";
+            message.textContent = error.message;
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Submit Feedback";
+        }
+    });
+});
+</script>
+{% endblock %}

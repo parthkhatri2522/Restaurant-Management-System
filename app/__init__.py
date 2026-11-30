@@ -21,7 +21,6 @@ def create_app():
     login_manager.session_protection = "strong"
 
     from app.models import User, Employee
-
     from app.models.invoicing import (
         TaxConfiguration,
         RestaurantInvoice,
@@ -31,6 +30,7 @@ def create_app():
     from app.models.audit_log import AuditLog
     from app.models.supplier import Supplier
     from app.models.procurement import PurchaseOrder, PurchaseOrderItem
+    from app.models.expense import Expense
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -102,6 +102,9 @@ def create_app():
     from app.routes.procurement import procurement_bp
     app.register_blueprint(procurement_bp)
 
+    from app.routes.expenses import expenses_bp
+    app.register_blueprint(expenses_bp)
+
     @app.route("/health", methods=["GET"])
     def health_check():
         return jsonify({
@@ -117,7 +120,6 @@ def create_app():
                 "status": "success",
                 "message": "Database connection successful"
             }), 200
-
         except SQLAlchemyError:
             db.session.rollback()
             return jsonify({
@@ -163,8 +165,6 @@ def create_app():
         db.session.add(admin)
         db.session.commit()
 
-        click.echo(
-            "Administrator account created successfully!"
-        )
+        click.echo("Administrator account created successfully!")
 
     return app

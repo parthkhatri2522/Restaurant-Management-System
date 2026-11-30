@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Expense Management | ServeWise{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/expenses.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="expense-page">
+
+    <div class="expense-heading">
+        <div>
+            <p class="eyebrow">FINANCE MANAGEMENT</p>
+            <h1>Expense Management</h1>
+            <p class="page-description">
+                Record, manage and analyse your restaurant's operating expenses.
+            </p>
+        </div>
+        <a href="{{ url_for('dashboard.get_dashboard') }}" class="back-button">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div id="expense-alert" class="expense-alert" role="alert" hidden></div>
+
+    <div class="expense-summary">
+        <div class="summary-card">
+            <span>Total Expenses</span>
+            <strong id="total-expenses">₹0.00</strong>
+        </div>
+        <div class="summary-card">
+            <span>Expense Records</span>
+            <strong id="expense-count">0</strong>
+        </div>
+        <div class="summary-card">
+            <span>Highest Category</span>
+            <strong id="highest-category">—</strong>
+        </div>
+    </div>
+
+    {% if can_manage %}
+    <section class="expense-section">
+        <div class="section-heading">
+            <div>
+                <h2 id="form-heading">Add New Expense</h2>
+                <p>Enter the details of a restaurant expense.</p>
+            </div>
+            <span class="section-tag">NEW EXPENSE</span>
+        </div>
+
+        <form id="expense-form">
+            <input type="hidden" id="expense-id">
+
+            <div class="expense-form-grid">
+                <div class="form-field">
+                    <label for="expense-title">Expense Title</label>
+                    <input id="expense-title" type="text" maxlength="150"
+                           placeholder="Example: Electricity bill" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="expense-category">Category</label>
+                    <select id="expense-category" required>
+                        <option value="">Select category</option>
+                        {% for category in categories %}
+                        <option value="{{ category }}">{{ category }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="expense-amount">Amount (₹)</label>
+                    <input id="expense-amount" type="number" min="0.01"
+                           step="0.01" placeholder="Enter amount" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="expense-date">Expense Date</label>
+                    <input id="expense-date" type="date" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="payment-method">Payment Method</label>
+                    <select id="payment-method" required>
+                        <option value="">Select payment method</option>
+                        {% for method in payment_methods %}
+                        <option value="{{ method }}">{{ method }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="expense-vendor">Vendor / Paid To</label>
+                    <input id="expense-vendor" type="text" maxlength="120"
+                           placeholder="Enter vendor name">
+                </div>
+
+                <div class="form-field">
+                    <label for="reference-number">Reference Number</label>
+                    <input id="reference-number" type="text" maxlength="100"
+                           placeholder="Receipt or transaction ID">
+                </div>
+
+                <div class="form-field">
+                    <label for="expense-description">Description</label>
+                    <input id="expense-description" type="text"
+                           placeholder="Additional details">
+                </div>
+            </div>
+
+            <div class="expense-form-actions">
+                <button type="submit" class="primary-button" id="save-expense">
+                    Save Expense
+                </button>
+                <button type="button" class="secondary-button" id="cancel-edit" hidden>
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </section>
+    {% endif %}
+
+    <section class="expense-section">
+        <div class="section-heading">
+            <div>
+                <h2>Expense Records</h2>
+                <p>Search and filter recorded expenses.</p>
+            </div>
+            <span class="section-tag">EXPENSE HISTORY</span>
+        </div>
+
+        <div class="expense-filters">
+            <input type="text" id="expense-search" placeholder="Search expenses...">
+
+            <select id="filter-category">
+                <option value="">All Categories</option>
+                {% for category in categories %}
+                <option value="{{ category }}">{{ category }}</option>
+                {% endfor %}
+            </select>
+
+            <input type="date" id="filter-start-date" aria-label="Start date">
+            <input type="date" id="filter-end-date" aria-label="End date">
+
+            <button type="button" class="secondary-button" id="clear-filters">
+                Clear Filters
+            </button>
+        </div>
+
+        <div class="expense-table-wrapper">
+            <table class="expense-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Vendor</th>
+                        <th>Payment</th>
+                        <th>Amount</th>
+                        {% if can_manage %}<th>Actions</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody id="expense-table-body">
+                    <tr>
+                        <td colspan="{% if can_manage %}7{% else %}6{% endif %}">
+                            Loading expenses...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="category-summary">
+            <h3>Category-wise Summary</h3>
+            <div id="category-summary-list"></div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.EXPENSE_CAN_MANAGE = {{ can_manage | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/expenses.js') }}" defer></script>
+{% endblock %}

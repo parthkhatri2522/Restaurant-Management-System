@@ -10,12 +10,7 @@ from app.extensions import db, migrate, login_manager
 
 
 def create_app():
-
-    app = Flask(
-        __name__,
-        instance_relative_config=True
-    )
-
+    app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(Config)
 
     os.makedirs(app.instance_path, exist_ok=True)
@@ -34,6 +29,8 @@ def create_app():
     )
 
     from app.models.audit_log import AuditLog
+    from app.models.supplier import Supplier
+    from app.models.procurement import PurchaseOrder, PurchaseOrderItem
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -99,6 +96,12 @@ def create_app():
     from app.routes.audit import audit_bp
     app.register_blueprint(audit_bp)
 
+    from app.routes.suppliers import suppliers_bp
+    app.register_blueprint(suppliers_bp)
+
+    from app.routes.procurement import procurement_bp
+    app.register_blueprint(procurement_bp)
+
     @app.route("/health", methods=["GET"])
     def health_check():
         return jsonify({
@@ -110,7 +113,6 @@ def create_app():
     def database_health_check():
         try:
             db.session.execute(text("SELECT 1"))
-
             return jsonify({
                 "status": "success",
                 "message": "Database connection successful"
@@ -118,7 +120,6 @@ def create_app():
 
         except SQLAlchemyError:
             db.session.rollback()
-
             return jsonify({
                 "status": "error",
                 "message": "Database connection failed"
@@ -126,7 +127,6 @@ def create_app():
 
     @app.cli.command("create-admin")
     def create_admin():
-
         username = click.prompt("Administrator username")
         email = click.prompt("Administrator email")
 

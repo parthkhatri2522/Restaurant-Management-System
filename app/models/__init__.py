@@ -11,6 +11,8 @@ from app.models.restaurant import (
     Payment
 )
 
+from app.models.audit_log import AuditLog
+
 __all__ = [
     "User",
     "Employee",
@@ -20,5 +22,6 @@ __all__ = [
     "Reservation",
     "RestaurantOrder",
     "OrderItem",
-    "Payment"
+    "Payment",
+    "AuditLog"
 ]

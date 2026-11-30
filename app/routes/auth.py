@@ -1,16 +1,20 @@
 from flask import Blueprint, request, jsonify
-from flask_login import login_user, logout_user, login_required, current_user
+from flask_login import (
+    login_user,
+    logout_user,
+    login_required,
+    current_user
+)
 
 from app.models import User
+from app.audit import record_audit_event
 
 
 auth_bp = Blueprint("auth", __name__)
 
 
-# User login
 @auth_bp.route("/login", methods=["POST"])
 def login():
-
     data = request.get_json(silent=True) or {}
 
     username = data.get("username", "").strip()
@@ -38,6 +42,11 @@ def login():
 
     login_user(user)
 
+    record_audit_event(
+        "LOGIN",
+        f"User {user.username} logged in successfully"
+    )
+
     return jsonify({
         "status": "success",
         "message": "Login successful",
@@ -49,10 +58,13 @@ def login():
     }), 200
 
 
-# User logout
 @auth_bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
+    record_audit_event(
+        "LOGOUT",
+        f"User {current_user.username} logged out"
+    )
 
     logout_user()
 
@@ -62,11 +74,9 @@ def logout():
     }), 200
 
 
-# Get currently authenticated user
 @auth_bp.route("/me", methods=["GET"])
 @login_required
 def get_current_user():
-
     return jsonify({
         "status": "success",
         "user": {

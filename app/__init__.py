@@ -33,6 +33,8 @@ def create_app():
         RestaurantInvoiceItem
     )
 
+    from app.models.audit_log import AuditLog
+
     @login_manager.user_loader
     def load_user(user_id):
         try:
@@ -49,7 +51,6 @@ def create_app():
 
     migrate.init_app(app, db)
 
-    # Frontend routes - Commit 19
     from app.routes.web import web_bp
     app.register_blueprint(web_bp)
 
@@ -86,16 +87,17 @@ def create_app():
     from app.routes.invoices import invoices_bp
     app.register_blueprint(invoices_bp, url_prefix="/api")
 
-    # Commit 18: Payment management.
     from app.routes.payments import payments_bp
     app.register_blueprint(payments_bp, url_prefix="/api")
 
-    # Commit 33: Inventory management.
     from app.routes.inventory import inventory_bp
     app.register_blueprint(inventory_bp)
 
     from app.routes.forecasting import forecasting_bp
     app.register_blueprint(forecasting_bp)
+
+    from app.routes.audit import audit_bp
+    app.register_blueprint(audit_bp)
 
     @app.route("/health", methods=["GET"])
     def health_check():
